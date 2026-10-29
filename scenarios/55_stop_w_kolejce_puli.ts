@@ -56,7 +56,7 @@ async function probe(plugin: FixturePayload, failure: boolean): Promise<void> {
         const owner = { ...origin, sessionId: origin.tabKey, isActive: false };
         const other = { ...origin, sessionPath: otherPath, sessionId: 'other', isActive: true };
         const view: FixturePayload = { chatTabs: [other, owner], _autoTurnChainCounts: new Map(), _preparingTurns: new Map(),
-          _subTaskTurnPending: false, is_generating: false, _drainSuppressed: false,
+          _streamCtxMap: new Map(), _subTaskTurnPending: false, is_generating: false, _drainSuppressed: false,
           env: plugin.env, plugin, send_message: (message: FixturePayload) => sent.push(message) };
         assert(_deliverSubTaskResult.call(view, second) === false, 'Wynik doręczono do obcej aktywnej zakładki.');
         await wait(0);

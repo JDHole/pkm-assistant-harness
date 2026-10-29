@@ -23,7 +23,7 @@ export default ({
     const view: FixturePayload = {
       chatTabs: [tab], rollingWindow: window, plugin: { subTaskRegistry: registry, subTaskNotifier: notifier, agentManager },
       env: plugin.env, _autoTurnChainCounts: new Map(), _preparingTurns: new Map(),
-      _subTaskTurnPending: false, is_generating: false, _drainSuppressed: false,
+      _streamCtxMap: new Map(), _subTaskTurnPending: false, is_generating: false, _drainSuppressed: false,
       append_message: (...args: FixturePayload[]) => append_message.call(view, ...args as [any, any, any, any]),
       updateTokenCounter: () => { throw new Error('wstrzyknięty błąd renderowania'); },
       send_message: (opts: FixturePayload) => send_message.call(view, opts),
