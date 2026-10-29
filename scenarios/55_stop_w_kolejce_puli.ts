@@ -55,16 +55,18 @@ async function probe(plugin: FixturePayload, failure: boolean): Promise<void> {
         const sent: FixturePayload[] = [];
         const owner = { ...origin, sessionId: origin.tabKey, isActive: false };
         const other = { ...origin, sessionPath: otherPath, sessionId: 'other', isActive: true };
-        const view: FixturePayload = { chatTabs: [other, owner], _autoTurnChainCounts: new Map(),
+        const view: FixturePayload = { chatTabs: [other, owner], _autoTurnChainCounts: new Map(), _preparingTurns: new Map(),
           _subTaskTurnPending: false, is_generating: false, _drainSuppressed: false,
           env: plugin.env, plugin, send_message: (message: FixturePayload) => sent.push(message) };
         assert(_deliverSubTaskResult.call(view, second) === false, 'Wynik doręczono do obcej aktywnej zakładki.');
-        await Promise.resolve();
+        await wait(0);
         assert(sent.length === 0, `Obca zakładka otrzymała wynik: ${JSON.stringify(sent)}.`);
+        assert(plugin.subTaskNotifier.pending().some((task: FixturePayload) => task.id === secondId),
+          `Wynik zadania ${secondId} nie czeka w kolejce po odmowie obcej zakładki.`);
         owner.isActive = true;
         other.isActive = false;
         assert(_deliverSubTaskResult.call(view, second) === false, 'Stop uruchomił auto-turę właściciela.');
-        await Promise.resolve();
+        await wait(0);
         assert(sent.length === 0, `Właściciel otrzymał automatyczną wiadomość: ${JSON.stringify(sent)}.`);
         assert(plugin.subTaskNotifier.pending().some((task: FixturePayload) => task.id === secondId),
           `Wynik zatrzymanego zadania ${secondId} nie czeka w kolejce notifiera.`);
