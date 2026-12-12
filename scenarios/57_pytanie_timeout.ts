@@ -66,13 +66,16 @@ export default ({
       assert(state.requests === 2, `Liczba zapytań modelu po wygaśnięciu: ${state.requests}, oczekiwano 2.`);
       const sent: FixturePayload[] = [];
       const tab = { ...origin, sessionId: origin.tabKey, isActive: true };
-      const view: FixturePayload = { chatTabs: [tab], rollingWindow: { messages: [] }, _autoTurnChainCounts: new Map(),
+      const view: FixturePayload = { chatTabs: [tab], rollingWindow: { messages: [] }, _autoTurnChainCounts: new Map(), _preparingTurns: new Map(), _streamCtxMap: new Map(),
         _subTaskTurnPending: false, is_generating: false, _drainSuppressed: false,
         env: plugin.env, plugin, send_message: (message: FixturePayload) => { sent.push(message); message.onAccepted?.(); } };
       _deliverSubTaskResult.call(view, task);
       await until(() => sent.length > 0);
       assert(sent.length === 1 && view._autoTurnChainCounts.get(origin.agentName) === 1,
         'Wynik nie został dostarczony i przyjęty do auto-tury.');
+      await wait(0);
+      assert(sent.length === 1 && sent[0]?.resultDelivery?.taskId === task.id,
+        `Wynik nie został jednokrotnie dostarczony do auto-tury: liczba=${sent.length}, taskId=${sent[0]?.resultDelivery?.taskId}.`);
       const notification = String(sent[0]?.injectedText);
       const section = notification.match(/\[SUBTASK_QUESTION\]\n([\s\S]*?)\n\[\/SUBTASK_QUESTION \d+\]/)?.[1];
       assert(section?.includes(QUESTION) && section.includes('Brak odpowiedzi: czas na odpowiedź upłynął.'),

@@ -48,8 +48,8 @@ export default ({
     assert(state.requests === 2, `Liczba zapytań suba przed Stopem: ${state.requests}.`);
     const sent: FixturePayload[] = [];
     const tab = { ...origin, sessionId: origin.tabKey, isActive: true };
-    const view: FixturePayload = { chatTabs: [tab], rollingWindow: { messages: [] }, _autoTurnChainCounts: new Map(),
-      _subTaskTurnPending: false, is_generating: false, _drainSuppressed: false,
+    const view: FixturePayload = { chatTabs: [tab], rollingWindow: { messages: [] }, _autoTurnChainCounts: new Map(), _preparingTurns: new Map(),
+      _streamCtxMap: new Map(), _subTaskTurnPending: false, is_generating: false, _drainSuppressed: false,
       env: plugin.env, plugin, send_message: (message: FixturePayload) => sent.push(message) };
     assert(registry.requestStop(id, 'user') === true, 'Stop nie został przyjęty.');
     await until(() => task.status !== 'running');
@@ -61,7 +61,9 @@ export default ({
     assert(state.requests === 2, `Po Stopie wysłano kolejne zapytanie modelu: ${state.requests}.`);
     assert(_deliverSubTaskQuestion.call(view, question.question) === false && _deliverSubTaskResult.call(view, task) === false,
       'Stop nie zablokował automatycznego dostarczenia.');
-    await Promise.resolve();
+    await wait(0);
     assert(sent.length === 0, `Po Stopie uruchomiono auto-turę: ${JSON.stringify(sent)}.`);
+    assert(plugin.subTaskNotifier.pending().some((pending: FixturePayload) => pending.id === id),
+      `Wynik zatrzymanego zadania ${id} nie czeka w kolejce notifiera.`);
   },
 } satisfies Scenario);

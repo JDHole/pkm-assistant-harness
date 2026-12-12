@@ -24,8 +24,8 @@
  *   (e) liczba wiadomości wg czytnika nie zmalała,
  *   (f) frontmatter ma `updated` i `messageCount`,
  *   (g) RESTART (świeża instancja `AgentMemory` + `restoreActiveSession`) odzyskuje wszystkie
- *       wiadomości — role i treści,
- *   (h) `seq` po restarcie jest nadal ciągły,
+ *       wiadomości transkryptu — role i treści; audytowy `mcp_call` pozostaje tylko w event-logu,
+ *   (h) `seq` zdarzeń po restarcie jest nadal ciągły, a wiadomości zachowują seq 1,3,4,
  *   (i) kolejny append po restarcie dostaje `seq = N+1` (skan pliku `maxSeq` działa mimo pustego
  *       cache licznika),
  *   (j) DRUGI autozapis (już po restarcie) nie skraca pliku — append-only.
@@ -117,6 +117,8 @@ export default ({
       tokens: { input: 0, output: 0 },
     });
     const EVENTS = 4;
+    // `mcp_call` jest audytem, nie wiadomością transkryptu. Kanoniczny wynik to `tool_result`.
+    const MESSAGES = 3;
 
     // ── 2. Plik aktywnej sesji: jeden, w `sessions/active/`, zgodny ze wskaźnikiem pamięci ──
     const activeFiles = listVaultFiles(vaultRoot, ACTIVE_DIR).filter((p) => p.endsWith('.md'));
@@ -137,8 +139,8 @@ export default ({
 
     const parsedBefore = await memory.loadActiveSession(sessionRel);
     assert(
-      parsedBefore.messages.length === EVENTS,
-      `Czytnik widzi ${parsedBefore.messages.length} wiadomości, oczekiwano ${EVENTS}.`,
+      parsedBefore.messages.length === MESSAGES,
+      `Czytnik widzi ${parsedBefore.messages.length} wiadomości, oczekiwano ${MESSAGES} (audytowy mcp_call nie jest wiadomością).`,
     );
 
     // ── 4. AUTOZAPIS na SKURCZONYM okienku (sedno S36) ──
@@ -186,13 +188,14 @@ export default ({
       `Restart zgubił wiadomości: ${parsedAfterSave.messages.length} → ${restored.messages.length}.`,
     );
     const roles = restored.messages.map((m) => m.role).join(',');
-    assert(roles === 'user,tool,tool,assistant', `Role po restarcie: "${roles}", oczekiwano "user,tool,tool,assistant".`);
+    assert(roles === 'user,tool,assistant', `Role po restarcie: "${roles}", oczekiwano "user,tool,assistant".`);
     assert(restored.messages[0].content.includes(PROMPT), 'Po restarcie treść wiadomości usera nie wróciła w całości.');
     assert(
-      restored.messages[3].content.includes(result.finalText.slice(0, 40)),
+      restored.messages[2].content.includes(result.finalText.slice(0, 40)),
       'Po restarcie treść odpowiedzi agenta nie wróciła w całości.',
     );
-    assertSeqDense(restored.messages.map((m: import('./_asserts.js').FixturePayload) => m.seq) as number[], EVENTS, 'wiadomości po restarcie');
+    const restoredSeqs = restored.messages.map((m: import('./_asserts.js').FixturePayload) => m.seq).join(',');
+    assert(restoredSeqs === '1,3,4', `Seq wiadomości po restarcie: "${restoredSeqs}", oczekiwano "1,3,4" (seq 2 należy do audytowego mcp_call).`);
 
     // ── 6. Kolejny append PO restarcie: seq = N+1 (licznik odtworzony skanem pliku) ──
     await restarted.appendToActiveSession({ type: 'user_message', agentName: AGENT, content: 'A co dalej?' });
