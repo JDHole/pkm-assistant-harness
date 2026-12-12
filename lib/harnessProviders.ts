@@ -68,6 +68,7 @@ function withEndpoint(base: ChatProvider, resolveEndpoint: () => string | null):
         buildRequest: (req, ctx, stream) => base.buildRequest(req, { ...ctx, endpoint: ctx.endpoint ?? resolveEndpoint() ?? undefined }, stream),
         parseCompletion: (body, req, ctx) => base.parseCompletion(body, req, ctx),
         createStreamDecoder: (req, ctx) => base.createStreamDecoder(req, ctx),
+        ...(base.refusesThinking ? { refusesThinking: (status: number, body: string) => base.refusesThinking!(status, body) } : {}),
     };
 }
 
