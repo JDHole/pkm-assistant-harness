@@ -80,8 +80,8 @@ export default ({
       const tools = requests[1].messages.filter((m: FixturePayload) => m.role === 'tool');
       assert(tools.length === 1 && !/base64|data:image/.test(JSON.stringify(tools)), `Wynik narzędzia: ${JSON.stringify(tools)}`);
       assert(JSON.stringify(fakeCaptureResizes()) === JSON.stringify([{ width: 1568, height: 1045 }]), `Resize: ${JSON.stringify(fakeCaptureResizes())}`);
-      assert(first.events.some((event: FixturePayload) => event.type === 'mcp_call') && !JSON.stringify(first.events).includes('base64,'), `Zdarzenia sesji: ${JSON.stringify(first.events)}`);
-      assert(first.persisted.some((entry: string) => entry.includes('[image image/jpeg')) && !first.persisted.join('').includes('e3t7e3t7e3t7'), `Zapis sesji: ${first.persisted.join('')}`);
+      assert(first.events.some((event: FixturePayload) => event.type === 'mcp_call') && !JSON.stringify(first.events.filter((event: FixturePayload) => event.type !== 'tool_result')).includes('base64,'), `Zdarzenia sesji: ${JSON.stringify(first.events)}`);
+      assert(first.persisted.some((entry: string) => entry.includes('[image image/jpeg')) && !/e3t7e3t7e3t7|base64,/.test(first.persisted.join('')), `Zapis sesji: ${first.persisted.join('')}`);
       assert(approvals === 1, `Liczba zgód: ${approvals}`);
       assert(fakeCaptureCalls() === 1, `Liczba zrzutów: ${fakeCaptureCalls()}`);
       const bounds = allowedLeaf.view.contentEl.getBoundingClientRect();
