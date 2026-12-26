@@ -79,6 +79,8 @@ export async function preview(plugin: FixturePayload, item: ChangeSummary, befor
 export type Step = { tool: string; args: Record<string, unknown> };
 export const write = (path: string, content: string): Step => ({ tool: 'write', args: { path, content, mode: 'replace' } });
 export const read = (path: string): Step => ({ tool: 'read', args: { path } });
+/** `replace` na istniejącym pliku wymaga pełnego odczytu wcześniej w tym samym biegu pomocnika. */
+export const overwrite = (path: string, content: string): Step[] => [read(path), write(path, content)];
 /** Każdy request przechodzi SSE i produkcyjną pętlę. Zbieramy faktyczne zwrotki
  * narzędzi widziane przez model, zamiast wnioskować o wykonaniu z finalText. */
 export function script() {

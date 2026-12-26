@@ -1,10 +1,10 @@
 import { readVaultFile } from './_asserts.js';
-import { base, script, run, write, FILE, Y, equal, listed, decide, persisted, toolResults } from './_drafts.js';
+import { base, script, run, FILE, Y, equal, listed, decide, persisted, toolResults, overwrite } from './_drafts.js';
 const model = script();
 export default { ...base('71_przyjecie_i_odrzucenie', 'przyjęcie X i odrzucenie Y są osobnymi trwałymi decyzjami', model),
   async asserts({ plugin, vaultRoot }: import('./_asserts.js').FixturePayload) {
-    model.programs.set('DECYZJE', [write(FILE, 'X'), write(Y, 'Y')]);
-    await run(plugin, 'DECYZJE'); toolResults(model, 'DECYZJE', []);
+    model.programs.set('DECYZJE', [...overwrite(FILE, 'X'), ...overwrite(Y, 'Y')]);
+    await run(plugin, 'DECYZJE'); toolResults(model, 'DECYZJE', ['Baza', 'Baza-Y']);
     const changes = await listed(plugin);
     equal(changes.length, 2, 'Dwa pliki do decyzji');
     const x = changes.find(c => c.path === FILE)!, y = changes.find(c => c.path === Y)!;

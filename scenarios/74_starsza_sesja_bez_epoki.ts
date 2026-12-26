@@ -3,7 +3,7 @@ import { textTurn, toolCallTurn } from '../mock/fake-llm-server.js';
 import { chatFixture } from './_chat_fixture.js';
 import { contextBlockPrefix, withoutContextBlock } from './_contextBlock.js';
 import { assert } from './_asserts.js';
-import { base, script, FILE, write, read, equal, observe, listed, persisted, toolResults, bounded } from './_drafts.js';
+import { base, script, FILE, read, overwrite, equal, observe, listed, persisted, toolResults, bounded } from './_drafts.js';
 import type { FixturePayload, Scenario } from './_asserts.js';
 
 const model = script();
@@ -31,7 +31,7 @@ export default ({ ...scenario,
   },
   async asserts({ plugin }: FixturePayload) {
     mainCalls = failedCalls = retryCalls = 0;
-    model.programs.set('LEGACY', [write(FILE, 'Szkic legacy'), read(FILE)]);
+    model.programs.set('LEGACY', [...overwrite(FILE, 'Szkic legacy'), read(FILE)]);
     const memory = plugin.agentManager.getAgentMemory('Tester');
     const path = `${memory.paths.sessionsActive}/legacy.md`;
     const header = '---\ntype: active_session\nagent: Tester\n---\n\nHistoria legacy\n';
@@ -53,7 +53,7 @@ export default ({ ...scenario,
       equal(chat.errors, [], 'Brak błędów czatu');
       equal(watcher.tasks.get('LEGACY')?.status, 'done', 'Piszący worker starszej sesji');
       equal(await plugin.app.vault.adapter.read(FILE), 'Baza', 'Vault nie zmieniony');
-      toolResults(model, 'LEGACY', ['Szkic legacy']);
+      toolResults(model, 'LEGACY', ['Baza', 'Szkic legacy']);
       const epoch = memory.sessionEpoch;
       equal(/^[0-9a-f]{32}$/.test(epoch), true, 'Poprawna epoka');
       const bytes = await plugin.app.vault.adapter.read(path);
@@ -82,7 +82,7 @@ export default ({ ...scenario,
     memory.setActiveSessionIdentity(failedPath, null);
     await plugin.agentManager.updateAgent('Tester', { sub_agents: [{ name: 'epoch-reader', role: 'researcher' }] });
     model.programs.set('READ', [read(FILE)]);
-    model.programs.set('RETRY', [write(FILE, 'Szkic po ponowieniu'), read(FILE)]);
+    model.programs.set('RETRY', [...overwrite(FILE, 'Szkic po ponowieniu'), read(FILE)]);
     const failedChat = chatFixture(plugin, { agentName: 'Tester', sessionPath: failedPath, sessionEpoch: null, tabKey: 'failure' });
     failedChat.view.plugin.agentManager = plugin.agentManager;
     failedChat.view.appendToActiveSession = (event: FixturePayload) => memory.appendToActiveSession(event);
@@ -122,7 +122,7 @@ export default ({ ...scenario,
       equal(/^[0-9a-f]{32}$/.test(memory.sessionEpoch), true, 'Potwierdzona epoka');
       equal(retryWatcher.tasks.get('RETRY')?.origin?.sessionEpoch, memory.sessionEpoch, 'Owner ponowienia');
       equal(failedChat.view.chatTabs[0].sessionEpoch, memory.sessionEpoch, 'Zakładka ponowienia');
-      toolResults(model, 'RETRY', ['Szkic po ponowieniu']);
+      toolResults(model, 'RETRY', ['Baza', 'Szkic po ponowieniu']);
       const change = (await listed(plugin)).find(item => item.run_id === retryWatcher.tasks.get('RETRY')?.id)!;
       await persisted(plugin.app, change, 'Baza', 'Szkic po ponowieniu', 'pending');
       const bytes = await adapter.read(failedPath);

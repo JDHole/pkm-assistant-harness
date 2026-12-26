@@ -1,11 +1,11 @@
 import { createMockApp } from '../mock/app.js';
 import { harnessProviderOverrides } from '../lib/harnessProviders.js';
 import { readVaultFile } from './_asserts.js';
-import { base, script, run, write, FILE, Y, equal, listed, decide, persisted, preview, bounded } from './_drafts.js';
+import { base, script, run, FILE, Y, equal, listed, decide, persisted, preview, bounded, overwrite } from './_drafts.js';
 const model = script();
 export default { ...base('72_restart_kopii', 'nowy plugin odtwarza kopie bez ponownego uruchamiania subów', model),
   async asserts({ plugin, vaultRoot }: import('./_asserts.js').FixturePayload) {
-    model.programs.set('RESTART', [write(FILE, 'Szkic'), write(Y, 'Druga')]);
+    model.programs.set('RESTART', [...overwrite(FILE, 'Szkic'), ...overwrite(Y, 'Druga')]);
     await run(plugin, 'RESTART');
     const before = await listed(plugin);
     equal(before.length, 2, 'Dwie propozycje przed restartem');

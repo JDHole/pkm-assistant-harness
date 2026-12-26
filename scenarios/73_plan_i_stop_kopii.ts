@@ -2,13 +2,13 @@ import { DraftPersistence } from '@plugin/modules/vault-drafts/index.js';
 import { desktopDraftPorts } from '@plugin/modules/tools/index.js';
 import type { ToolDefinition } from '@plugin/modules/tools/index.js';
 import { readVaultFile } from './_asserts.js';
-import { base, script, write, read, FILE, Y, equal, listed, persisted, toolResults, observe, mcp, barrier, bounded, disk } from './_drafts.js';
+import { base, script, write, read, overwrite, FILE, Y, equal, listed, persisted, toolResults, observe, mcp, barrier, bounded, disk } from './_drafts.js';
 import type { FixturePayload } from './_asserts.js';
 const model = script();
 export default { ...base('73_plan_i_stop_kopii', 'C czyta zamknięte A/B; Stop zachowuje kopię i odrzuca późny zapis', model),
   async asserts({ plugin, vaultRoot }: FixturePayload) {
-    model.programs.set('A', [write(FILE, 'A')]);
-    model.programs.set('B', [write(Y, 'B')]);
+    model.programs.set('A', [...overwrite(FILE, 'A')]);
+    model.programs.set('B', [...overwrite(Y, 'B')]);
     model.programs.set('C', [read(FILE), read(Y), write(FILE, 'C'), read(FILE)]);
     const plan = observe(plugin, ['A', 'B', 'C']);
     const sealedAtC: string[] = [];
@@ -33,7 +33,7 @@ export default { ...base('73_plan_i_stop_kopii', 'C czyta zamknięte A/B; Stop z
       equal(['A', 'B', 'C'].map(id => plan.tasks.get(id)?.status), ['done', 'done', 'done'], 'Plan zakończony');
       equal(plan.ends.at(-1), 'C', 'C kończy po poprzednikach');
       equal(sealedAtC, ['sealed', 'sealed', 'sealed', 'sealed', 'sealed', 'sealed'], 'A/B zamknięte przed każdym odczytem C');
-      toolResults(model, 'A', []); toolResults(model, 'B', []); toolResults(model, 'C', ['A', 'B', 'C']);
+      toolResults(model, 'A', ['Baza']); toolResults(model, 'B', ['Baza-Y']); toolResults(model, 'C', ['A', 'B', 'C']);
       equal([readVaultFile(vaultRoot, FILE), readVaultFile(vaultRoot, Y)], ['Baza', 'Baza-Y'], 'Plan nie zmienia vaulta');
       const changes = await listed(plugin);
       equal(changes.length, 3, 'Trzy kopie planu');
@@ -44,7 +44,7 @@ export default { ...base('73_plan_i_stop_kopii', 'C czyta zamknięte A/B; Stop z
 
     // Osobny plan: trwały Gotowe, następnie prawdziwe write wstrzymane
     // wewnątrz tool.execute. Stop musi zamknąć magazyn przed jego zwolnieniem.
-    model.programs.set('STOP', [write(FILE, 'Gotowe'), write(FILE, 'Za późno')]);
+    model.programs.set('STOP', [...overwrite(FILE, 'Gotowe'), write(FILE, 'Za późno')]);
     model.programs.set('NEXT', [read(FILE)]);
     const entered = barrier(), release = barrier(), completed = barrier();
     let lateResult: FixturePayload;
@@ -71,7 +71,7 @@ export default { ...base('73_plan_i_stop_kopii', 'C czyta zamknięte A/B; Stop z
       ] });
       equal([receipt.success, receipt.started], [true, true], 'Plan Stopu przyjęty');
       await bounded(entered.promise, 'drugie write w trakcie wykonania');
-      equal(model.results.get('STOP')?.[0]?.success, true, 'Pierwszy zapis potwierdzony modelowi');
+      equal(model.results.get('STOP')?.at(-1)?.success, true, 'Pierwszy zapis potwierdzony modelowi');
       const task = plugin.subTaskRegistry.list().find((t: FixturePayload) => t.plan?.planId === receipt.plan_id && t.plan.nodeId === 'STOP');
       stopId = task.id;
       equal(plugin.subTaskRegistry.requestStop(task.id, 'user'), true, 'Stop przyjęty');

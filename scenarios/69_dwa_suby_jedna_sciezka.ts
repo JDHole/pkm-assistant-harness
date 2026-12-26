@@ -1,11 +1,11 @@
 import { readVaultFile } from './_asserts.js';
-import { base, script, run, write, read, FILE, equal, listed, decide, persisted, toolResults } from './_drafts.js';
+import { base, script, run, read, overwrite, FILE, equal, listed, decide, persisted, toolResults } from './_drafts.js';
 const model = script();
 export default { ...base('69_dwa_suby_jedna_sciezka', 'dwie kopie jednej ścieżki: przyjęcie A blokuje B', model),
   async asserts({ plugin, vaultRoot }: import('./_asserts.js').FixturePayload) {
-    for (const id of ['A', 'B']) model.programs.set(id, [write(FILE, id), read(FILE)]);
+    for (const id of ['A', 'B']) model.programs.set(id, [...overwrite(FILE, id), read(FILE)]);
     const tasks = await Promise.all(['A', 'B'].map(id => run(plugin, id)));
-    toolResults(model, 'A', ['A']); toolResults(model, 'B', ['B']);
+    toolResults(model, 'A', ['Baza', 'A']); toolResults(model, 'B', ['Baza', 'B']);
     equal(readVaultFile(vaultRoot, FILE), 'Baza', 'Równoległe zapisy nie zmieniają vaulta');
     const changes = await listed(plugin);
     equal(changes.length, 2, 'Dwie niezależne kopie');

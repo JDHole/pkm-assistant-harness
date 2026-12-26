@@ -1,5 +1,5 @@
 import { textTurn, toolCallTurn, lastToolResults } from '../mock/fake-llm-server.js';
-import { base, script, FILE, write, equal, run, observe, mcp, listed, persisted, preview } from './_drafts.js';
+import { base, script, FILE, overwrite, equal, run, observe, mcp, listed, persisted, preview } from './_drafts.js';
 import type { FixturePayload, Scenario } from './_asserts.js';
 const model = script();
 const scenario = base('75_kontynuacja_suba_w_kopii', 'delegate i sub_agent task korzystają z tego samego runtime kopii', model);
@@ -22,7 +22,7 @@ export default ({ ...scenario,
   },
   async asserts({ plugin }: FixturePayload) {
     continuationCalls = 0; reads.length = 0; effects.length = 0;
-    model.programs.set('FIRST', [write(FILE, 'A')]);
+    model.programs.set('FIRST', [...overwrite(FILE, 'A')]);
     const first = await run(plugin, 'FIRST');
     equal(await plugin.app.vault.adapter.read(FILE), 'Baza', 'Baza po pierwszym delegate');
     const watcher = observe(plugin, ['NEXT']);
