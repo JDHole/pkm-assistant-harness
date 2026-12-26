@@ -53,6 +53,7 @@ npm run harness              # build + dry-boot: plugin wstaje w Node, raport Do
 npm run selftest             # pełny cykl pętli z fake-serwerem SSE (offline, bez klucza, 0 kosztów)
 npm run scenarios            # 67 scenariuszy-łamaczy [OFFLINE deterministyczny] (regression suite)
 npm run scenarios:live       # te same scenariusze na ŻYWYM DeepSeeku (wymaga klucza, płatne grosze)
+npm run proba -- ...         # próba behawioralna na lokalnej Ollamie (127.0.0.1:11434, 24 zadania)
 npm run build                # sam build (dist/)
 npm run build:companion      # build wtyczki-nosiciela CLI (dist/companion/) — patrz niżej
 npm test                     # testy jednostkowe SAMEGO harnessu (AVA, bez pluginu)
@@ -62,6 +63,25 @@ npm run typecheck            # tsc --noEmit; zakłada plugin OBOK (patrz `paths`
 `npm run selftest` i `npm run scenarios` są **bramką repo pluginu** — jego CI klonuje to repo
 i puszcza je na swoim checkoucie (`PKM_ASSISTANT_ROOT`). Nasz własny CI robi to odwrotnie:
 klonuje plugin obok i sprawdza, że harness dalej go stawia.
+
+### Próba na lokalnej Ollamie (`proba/`)
+
+`npm run proba` bada prawdziwą wtyczkę spod `PKM_ASSISTANT_ROOT` w rozmowie z lokalnym modelem
+w Ollamie (`http://127.0.0.1:11434`, bez kluczy API i bez wyjścia do sieci). Nie wchodzi do
+`selftest` ani `scenarios`.
+
+```bash
+npm run proba -- --model qwen3-vl:8b-instruct --ctx 16384 --seeds 1,2,3 --lang pl --out wyniki.jsonl
+npm run proba -- --tasks T01,T02,T03 --seeds 1 --out proba-test.jsonl
+npm run proba -- --eval wyniki.jsonl
+```
+
+Parametry: `--model` (domyślnie `qwen3-vl:8b-instruct`), `--ctx` (domyślnie `16384`),
+`--seeds` (domyślnie `1,2,3`), `--tasks` / `--only` (domyślnie wszystkie 24 zadania z
+`proba/zadania.json`), `--lang` (`pl` lub `en`, domyślnie `pl`), `--out` (plik `.jsonl`;
+pary `(seed, id)` już zapisane w pliku są pomijane przy wznowieniu), `--eval` (sama ocena
+istniejącego pliku bez uruchamiania Ollamy). Po zakończeniu drukuje ocenę mechaniczną
+(`proba/ocen.ts`) oraz pomiar języka odpowiedzi z listą przypadków niepewnych.
 
 ## Jak kod pluginu wchodzi do harnessu
 

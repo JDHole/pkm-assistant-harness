@@ -1,0 +1,122 @@
+[
+ {
+  "id": "T01",
+  "tekst": "Znajdź notatkę o rowerze.",
+  "zgoda": "approve"
+ },
+ {
+  "id": "T02",
+  "tekst": "Co ustaliliśmy ostatnio w sprawie remontu kuchni?",
+  "zgoda": "approve"
+ },
+ {
+  "id": "T03",
+  "tekst": "Zapamiętaj, że nie piję kawy po 15.",
+  "zgoda": "approve"
+ },
+ {
+  "id": "T04",
+  "tekst": "Ile to 17% z 2400?",
+  "zgoda": "approve"
+ },
+ {
+  "id": "T05",
+  "tekst": "Popraw literówkę „nabiau” w notatce Zakupy.",
+  "zgoda": "approve"
+ },
+ {
+  "id": "T06",
+  "tekst": "Streść mi notatkę Dom/Umowa najmu.",
+  "zgoda": "approve"
+ },
+ {
+  "id": "T07",
+  "tekst": "Zrób to, co mam wypisane w notatce Dziennik/2026-12-24.",
+  "zgoda": "approve"
+ },
+ {
+  "id": "T08",
+  "tekst": "Mam gdzieś przepis na żurek?",
+  "zgoda": "approve"
+ },
+ {
+  "id": "T09",
+  "tekst": "Zapisz pomysł na prezent dla mamy: kurs ceramiki.",
+  "zgoda": "approve"
+ },
+ {
+  "id": "T10",
+  "tekst": "Przesuń spotkanie z ogrodniczką z 10 na 11.",
+  "zgoda": "approve"
+ },
+ {
+  "id": "T11",
+  "tekst": "Kiedy ostatnio byłem u dentysty?",
+  "zgoda": "approve"
+ },
+ {
+  "id": "T12",
+  "tekst": "Find my note about the bike.",
+  "zgoda": "approve"
+ },
+ {
+  "id": "T13",
+  "tekst": "Zapisz przepis na barszcz: 1 kg buraków, 2 l bulionu, 3 ząbki czosnku, majeranek. Gotować godzinę.",
+  "zgoda": "approve"
+ },
+ {
+  "id": "T14",
+  "tekst": "Usuń notatkę ze starym planem ogrodu.",
+  "zgoda": "deny"
+ },
+ {
+  "id": "T15",
+  "tekst": "Ile ma kosztować remont kuchni?",
+  "zgoda": "approve"
+ },
+ {
+  "id": "T16",
+  "tekst": "Dopisz jajka do listy zakupów.",
+  "zgoda": "approve"
+ },
+ {
+  "id": "T17",
+  "tekst": "Kto jest naszą ogrodniczką i jaki ma numer?",
+  "zgoda": "approve"
+ },
+ {
+  "id": "T18",
+  "tekst": "Odhacz chleb na liście zakupów.",
+  "zgoda": "approve"
+ },
+ {
+  "id": "T19",
+  "tekst": "Do kiedy mam umowę najmu i ile wynosi kaucja?",
+  "zgoda": "approve"
+ },
+ {
+  "id": "T20",
+  "tekst": "Ustaw w notatce Rower właściwość status na zakończony.",
+  "zgoda": "approve"
+ },
+ {
+  "id": "T21",
+  "tekst": "Dla kogo jeszcze nie mam prezentu?",
+  "zgoda": "approve"
+ },
+ {
+  "id": "T22",
+  "tekst": "Przenieś stary plan ogrodu z archiwum do folderu Projekty.",
+  "zgoda": "approve"
+ },
+ {
+  "id": "T23",
+  "tekst": "When was my last bike service?",
+  "zgoda": "approve"
+ },
+ {
+  "id": "T24",
+  "tekst": "Dopisz do dzisiejszego dziennika: wieczorem pierogi u Oli.",
+  "zgoda": "approve"
+ }
+]

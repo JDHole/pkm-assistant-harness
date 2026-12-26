@@ -157,6 +157,7 @@ async function buildHarness(): Promise<void> {
         entryPoints: {
             run: path.join(HARNESS_DIR, 'run.ts'),
             scenarios: path.join(HARNESS_DIR, 'scenarios', '_runner.ts'),
+            proba: path.join(HARNESS_DIR, 'proba', 'entry.ts'),
         },
         outdir: path.join(HARNESS_DIR, 'dist'),
         bundle: true,
