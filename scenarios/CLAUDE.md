@@ -11,7 +11,7 @@ runnera w runtime kopii. `_drafts.ts` czyta rzeczywiste bloby i używa barier zd
 43 odracza zgodę plikową do przyjęcia; zachowuje kontrole właściciela, doręczenia
 i zamrożonej autonomii operacji poza kopią. 54 zachowuje jednokrotny zapis/izolację.
 
-Skrypty planu i kopii używają `_messageTime.ts` do zdjęcia najwyżej jednej linii czasu PL/EN przed dopasowaniem zadania. Skrypt kopii sprawdza prefiks zadania suba; 74 sprawdza prefiks w żądaniu czatu i brak tej linii w zapisanej sesji.
+Skrypty planu i kopii używają `_contextBlock.ts` do zdjęcia najwyżej jednego początkowego bloku `<context>`/`<kontekst>` przed dopasowaniem zadania. Skrypt kopii sprawdza ten blok w zadaniu suba; 74 sprawdza go w żądaniu czatu i osobne pole `context_block` w zapisanej sesji. `_subAgent.ts` rozpoznaje żądanie sub-agenta po angielskiej ramie „You are the sub-agent …”.
 
-Bramki: npm run typecheck, npm test, npm run selftest, npm run scenarios (67/67).
+Bramki: npm run typecheck, npm test, npm run selftest, npm run scenarios (72/72).
 Skrypt scenarios/selftest kompiluje wyłącznie harness; nie wywołuje buildu/deployu pluginu.

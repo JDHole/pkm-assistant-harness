@@ -27,7 +27,7 @@
 import { toolCallTurn, textTurn, lastToolResults } from '../mock/fake-llm-server.js';
 import { computeArtifactButtons } from '@plugin/modules/artifacts/artifactButtons.js';
 import { buildSummonMessage } from '@plugin/modules/artifacts/artifactSummon.js';
-import { t } from '@plugin/core/i18n/index.js';
+import { t, tm } from '@plugin/core/i18n/index.js';
 import { assert, assertToolOk, listVaultFiles, readVaultFile, snapshot, toolResult } from './_asserts.js';
 
 import type { FixturePayload, Scenario } from './_asserts.js';
@@ -173,11 +173,12 @@ export default ({
     // ══ 4. Wiadomość przywołania (PURE) niesie tożsamość artefaktu i akcję usera ══
     const thin = await store.read(id);
     const etykieta = t(guziki[0].summonKey);
+    const modelAction = tm(guziki[0].summonKey);
     const wiadomosc = buildSummonMessage(thin, etykieta);
     assert(wiadomosc.includes(TYTUL) && wiadomosc.includes(id),
       `Wiadomość przywołania zgubiła tytuł/id: ${wiadomosc.slice(0, 200)}`);
-    assert(wiadomosc.includes(etykieta),
-      `Wiadomość przywołania nie mówi, CO user zrobił („${etykieta}"): ${wiadomosc.slice(0, 200)}`);
+    assert(wiadomosc.includes(modelAction),
+      `Wiadomość przywołania nie mówi, CO user zrobił („${modelAction}"): ${wiadomosc.slice(0, 200)}`);
     assert(wiadomosc.includes('"status": "zaakceptowany"'),
       `Wiadomość przywołania nie niesie świeżego stanu artefaktu: ${wiadomosc.slice(0, 400)}`);
   },

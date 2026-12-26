@@ -2,6 +2,7 @@ import { isDeepStrictEqual } from 'node:util';
 import { lastToolResults, textTurn, toolCallTurn } from '../mock/fake-llm-server.js';
 import { awaitBackgroundSubTasks } from '../lib/runTurn.js';
 import { assert } from './_asserts.js';
+import { isSubAgentRequest } from './_subAgent.js';
 import type { FixturePayload, Scenario } from './_asserts.js';
 
 const tasks = [
@@ -17,7 +18,7 @@ export default ({
   agent: 'Tester', autonomy: 'yolo', liveSkip: 'wymaga sterowanej paczki delegacji',
   setup() { receiptText = ''; },
   offlineScript: (ctx: FixturePayload) => {
-    if (JSON.stringify(ctx.request?.messages).includes('Jesteś sub-agentem ')) return textTurn('Wynik zadania.');
+    if (isSubAgentRequest(ctx.request)) return textTurn('Wynik zadania.');
     const results = lastToolResults(ctx.request);
     if (!results.length) return toolCallTurn('delegate', { tasks, background: true });
     receiptText = results[0];

@@ -144,7 +144,7 @@ export default ({
       + `o skillu (D17 wymaga przepisu inline). Instrukcja: ${JSON.stringify(instrukcja.slice(0, 300))}`,
     );
     assert(
-      /UŻYTKOWNIK URUCHOMIŁ SKILL/.test(instrukcja),
+      instrukcja.includes(`USER STARTED SKILL "${SLUG}"`),
       `Instrukcja tury nie ma nagłówka wymuszającego wykonanie przepisu: ${JSON.stringify(instrukcja.slice(0, 300))}`,
     );
 
@@ -175,7 +175,7 @@ export default ({
       'Fake-serwer nie zobaczył tury markera — kolejka tur rozjechała się z planem scenariusza.',
     );
     assert(
-      zebrane.system.includes(ZDANIE_PRZEPISU) && /UŻYTKOWNIK URUCHOMIŁ SKILL/.test(zebrane.system),
+      zebrane.system.includes(ZDANIE_PRZEPISU) && zebrane.system.includes(`USER STARTED SKILL "${SLUG}"`),
       'Przepis NIE poszedł po drucie w prompcie systemowym — instrukcja markera zgubiła się po drodze.',
     );
     assert(

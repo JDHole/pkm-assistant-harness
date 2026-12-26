@@ -2,6 +2,7 @@
 import { textTurn, toolCallTurn, lastToolResults } from '../mock/fake-llm-server.js';
 import { isDeepStrictEqual } from 'node:util';
 import { assert } from './_asserts.js';
+import { isSubAgentRequest } from './_subAgent.js';
 import type { FixturePayload, Scenario } from './_asserts.js';
 
 const team = [
@@ -28,8 +29,7 @@ export default ({
   ],
   setup({ plugin }: FixturePayload) { state.receipt = ''; plugin.env.settingsStore.raw.pkmAssistant.globalSubTemplate = null; },
   offlineScript({ request }: FixturePayload) {
-    const system = request?.messages?.find((m: FixturePayload) => m.role === 'system')?.content || '';
-    if (String(system).includes('Jesteś sub-agentem ')) return textTurn('Zadanie wykonane.');
+    if (isSubAgentRequest(request)) return textTurn('Zadanie wykonane.');
     const results = lastToolResults(request);
     if (!results.length) return toolCallTurn('delegate', { task: 'Wykonaj ogólne zadanie.' });
     state.receipt = results.join('\n');

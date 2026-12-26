@@ -1,5 +1,6 @@
 /** Kolejka puli delegacji: Stop przed startem i odmowa inicjalizacji. */
 import { textTurn } from '../mock/fake-llm-server.js';
+import { tm } from '@plugin/core/i18n/index.js';
 import { assert } from './_asserts.js';
 // Czat nie ma barrelowego API doręczenia; testujemy jego rzeczywisty punkt wejścia.
 import { _deliverSubTaskResult } from '@plugin/modules/chat/chat/chat_streaming.js';
@@ -46,7 +47,7 @@ async function probe(plugin: FixturePayload, failure: boolean): Promise<void> {
     assert(thread?.runIds?.length === 1 && thread.runIds[0] === second?.id, `Brak biegu w wątku: ${evidence}.`);
     if (failure) {
       assert(second?.status === 'error' && second.outcome?.end?.kind === 'failed'
-        && second.outcome.end.stage === 'work' && second.error === 'Brak dostępnego modelu AI dla sub-agenta',
+        && second.outcome.end.stage === 'work' && second.error === tm('mcp.delegate.no_model'),
       `Odmowa nie zachowała przyczyny: ${evidence}.`);
     } else {
       assert(second?.outcome?.end?.kind === 'stopped' && second.outcome.end.by === 'user'

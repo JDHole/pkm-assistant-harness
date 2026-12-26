@@ -4,7 +4,7 @@
  * wywołanie z jawnym limitem 1 sprawdza to samo ograniczenie już na subie.
  */
 import { toolCallTurn, textTurn, lastToolResults } from '../mock/fake-llm-server.js';
-import { t } from '@plugin/core/i18n/index.js';
+import { tm } from '@plugin/core/i18n/index.js';
 import { getLimits } from '@plugin/config/limits.js';
 import type { MCPClient } from '@plugin/modules/tools/index.js';
 import type { SubTask } from '@plugin/modules/sub-agents/index.js';
@@ -144,9 +144,9 @@ export default ({
     function assertBlocked(e: Evidence, label: string) {
       assert(Array.isArray(e.tools) && e.tools.includes('read') && !e.tools.includes('delegate'),
         `${label}: oczekiwano read bez delegate: ${JSON.stringify(e.tools)}`);
-      const noFurther = t('subagent.frame.no_further_delegation');
+      const noFurther = tm('subagent.frame.no_further_delegation');
       assert(typeof e.system === 'string' && e.system.includes(noFurther), `${label}: brak zakazu dalszej delegacji w ramie.`);
-      assert(typeof e.refusal === 'string' && e.refusal.includes(t('subagent.tool_not_allowed', { name: 'delegate' })),
+      assert(typeof e.refusal === 'string' && e.refusal.includes(tm('subagent.tool_not_allowed', { name: 'delegate' })),
         `${label}: brak odmowy whitelisty: ${e.refusal}`);
       assert(!/subagent\.tool_not_allowed/.test(e.refusal), `${label}: goły klucz i18n: ${e.refusal}`);
     }

@@ -1,6 +1,7 @@
 /** Pięć minut oczekiwania mierzone zegarem protokołu, bez rzeczywistego oczekiwania. */
 import { textTurn, toolCallTurn, lastToolResults } from '../mock/fake-llm-server.js';
 import { _deliverSubTaskResult } from '@plugin/modules/chat/chat/chat_streaming.js';
+import { tm } from '@plugin/core/i18n/index.js';
 import { assert } from './_asserts.js';
 import type { FixturePayload, Scenario } from './_asserts.js';
 
@@ -78,7 +79,7 @@ export default ({
         `Wynik nie został jednokrotnie dostarczony do auto-tury: liczba=${sent.length}, taskId=${sent[0]?.resultDelivery?.taskId}.`);
       const notification = String(sent[0]?.injectedText);
       const section = notification.match(/\[SUBTASK_QUESTION\]\n([\s\S]*?)\n\[\/SUBTASK_QUESTION \d+\]/)?.[1];
-      assert(section?.includes(QUESTION) && section.includes('Brak odpowiedzi: czas na odpowiedź upłynął.'),
+      assert(section?.includes(QUESTION) && section.includes(tm('chat.subagent_notification.question_no_answer')),
         `Pytanie lub powód w powiadomieniu: ${notification}.`);
     } finally {
       questions.clock = original;

@@ -12,17 +12,13 @@
  */
 import { errorTurn, toolCallTurn, textTurn } from '../mock/fake-llm-server.js';
 import { assert, subTraceEvents } from './_asserts.js';
+import { isSubAgentRequest } from './_subAgent.js';
 import type { FixturePayload, Scenario } from './_asserts.js';
 
 const FILE = 'Notatki/powitanie.md';
 const TASK = 'Odczytaj notatkę i podsumuj.';
 const state: { read: boolean; synthesisFailures: number; transcript: string } = { read: false, synthesisFailures: 0, transcript: '' };
 
-function isSub(request: FixturePayload): boolean {
-  const system = (request?.messages || []).find((message: FixturePayload) => message?.role === 'system');
-  const content = Array.isArray(system?.content) ? system.content.map((part: FixturePayload) => part?.text || '').join('\n') : system?.content;
-  return typeof content === 'string' && /Jesteś sub-agentem /.test(content);
-}
 
 function isSynthesis(request: FixturePayload): boolean {
   return !Array.isArray(request?.tools) || request.tools.length === 0;
@@ -49,7 +45,7 @@ export default ({
   },
 
   offlineScript: (ctx: FixturePayload) => {
-    if (!isSub(ctx.request)) return textTurn('Tura kontrolna zakończona.');
+    if (!isSubAgentRequest(ctx.request)) return textTurn('Tura kontrolna zakończona.');
     state.transcript = JSON.stringify(ctx.request.messages);
     if (!state.read) {
       state.read = true;

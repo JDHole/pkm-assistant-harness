@@ -12,17 +12,13 @@ import { sessionOrigin } from './_sessionOrigin.js';
  */
 import { textTurn, toolCallTurn } from '../mock/fake-llm-server.js';
 import { assert, subTraceEvents } from './_asserts.js';
+import { isSubAgentRequest } from './_subAgent.js';
 import type { FixturePayload, Scenario } from './_asserts.js';
 
 const FILE = 'Notatki/powitanie.md';
 const CONTENT = 'nowa treść, której tryb create nie może nadpisać';
 const state: { attempts: number; transcript: string } = { attempts: 0, transcript: '' };
 
-function isSub(request: FixturePayload): boolean {
-  const system = (request?.messages || []).find((message: FixturePayload) => message?.role === 'system');
-  const content = Array.isArray(system?.content) ? system.content.map((part: FixturePayload) => part?.text || '').join('\n') : system?.content;
-  return typeof content === 'string' && /Jesteś sub-agentem /.test(content);
-}
 
 export default ({
   file: '51_blad_narzedzia_suba',
@@ -43,7 +39,7 @@ export default ({
   },
 
   offlineScript: (ctx: FixturePayload) => {
-    if (!isSub(ctx.request)) return textTurn('Tura kontrolna zakończona.');
+    if (!isSubAgentRequest(ctx.request)) return textTurn('Tura kontrolna zakończona.');
     state.attempts += 1;
     state.transcript = JSON.stringify(ctx.request.messages);
     if (state.attempts === 1) return toolCallTurn('write', { path: FILE, content: CONTENT, mode: 'create' });
@@ -66,7 +62,7 @@ export default ({
     assert(effect.outcome === 'error', `Efekt write.outcome=${effect.outcome}, oczekiwano error.`);
     assert(effect.outcome !== 'returned', 'Nieudany zapis nie może być przedstawiony jako wykonany.');
     assert(task.steps.some((step: FixturePayload) => step.type === 'tool.post' && step.fields?.tool === 'write' && step.fields?.status === 'error'), `Kroki rejestru nie zawierają tool.post write/error: ${JSON.stringify(task.steps)}.`);
-    assert(state.transcript.includes('już istnieje'), 'Pełny transkrypt żądania suba nie zachowuje literalnego błędu create na istniejącym pliku.');
+    assert(state.transcript.includes('already exists'), 'Pełny transkrypt żądania suba nie zachowuje literalnego błędu create na istniejącym pliku.');
     assert(state.attempts === 2, `Fake model obsłużył ${state.attempts} żądań suba, oczekiwano 2.`);
     const events = await subTraceEvents({ plugin, vaultRoot }, task.name);
     assert(events.some((event) => event.type === 'tool.post' && event.fields.tool === 'write' && event.fields.status === 'error'), `Trace nie zawiera tool.post write/error: ${JSON.stringify(events.map((event) => event.fields))}.`);

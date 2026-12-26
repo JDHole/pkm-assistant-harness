@@ -16,6 +16,7 @@
  */
 import { textTurn, toolCallTurn } from '../mock/fake-llm-server.js';
 import { assert, subTraceEvents, loopEnd, toolPosts } from './_asserts.js';
+import { isSubAgentRequest } from './_subAgent.js';
 import type { FixturePayload, Scenario } from './_asserts.js';
 
 const TASK = 'Odczytaj notatkę 25 razy i zachowaj wynik.';
@@ -23,11 +24,6 @@ const FILE = 'Notatki/powitanie.md';
 const MAX_ITERATIONS = 25;
 const state: { reads: number; transcripts: string[] } = { reads: 0, transcripts: [] };
 
-function isSub(request: FixturePayload): boolean {
-  const system = (request?.messages || []).find((message: FixturePayload) => message?.role === 'system');
-  const content = Array.isArray(system?.content) ? system.content.map((part: FixturePayload) => part?.text || '').join('\n') : system?.content;
-  return typeof content === 'string' && /Jesteś sub-agentem /.test(content);
-}
 
 function lastTask(plugin: FixturePayload): FixturePayload {
   const tasks = plugin.subTaskRegistry.list();
@@ -61,8 +57,8 @@ export default ({
   },
 
   offlineScript: (ctx: FixturePayload) => {
-    if (isSub(ctx.request)) state.transcripts.push(JSON.stringify(ctx.request.messages));
-    if (!isSub(ctx.request)) return textTurn('Tura kontrolna zakończona.');
+    if (isSubAgentRequest(ctx.request)) state.transcripts.push(JSON.stringify(ctx.request.messages));
+    if (!isSubAgentRequest(ctx.request)) return textTurn('Tura kontrolna zakończona.');
     state.reads += 1;
     if (state.reads <= MAX_ITERATIONS * 2) return toolCallTurn('read', { path: FILE });
     return textTurn('Nieoczekiwana odpowiedź po budżecie.');

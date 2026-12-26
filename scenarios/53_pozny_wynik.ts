@@ -13,6 +13,7 @@ import { textTurn, toolCallTurn } from '../mock/fake-llm-server.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { assert } from './_asserts.js';
+import { isSubAgentRequest } from './_subAgent.js';
 import type { FixturePayload, Scenario } from './_asserts.js';
 
 const FILE = 'Notatki/late-write.md';
@@ -20,11 +21,6 @@ const state: { requests: number; toolCalls: number; heldStarted: boolean; releas
   requests: 0, toolCalls: 0, heldStarted: false, release: null, finishes: 0,
 };
 
-function isSub(request: FixturePayload): boolean {
-  const system = (request?.messages || []).find((message: FixturePayload) => message?.role === 'system');
-  const content = Array.isArray(system?.content) ? system.content.map((part: FixturePayload) => part?.text || '').join('\n') : system?.content;
-  return typeof content === 'string' && /Jesteś sub-agentem /.test(content);
-}
 
 function wait(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -56,7 +52,7 @@ export default ({
   },
 
   offlineScript: async (ctx: FixturePayload) => {
-    if (!isSub(ctx.request)) return textTurn('Tura kontrolna zakończona.');
+    if (!isSubAgentRequest(ctx.request)) return textTurn('Tura kontrolna zakończona.');
     state.requests += 1;
     state.heldStarted = true;
     await new Promise<void>((resolve) => { state.release = resolve; });

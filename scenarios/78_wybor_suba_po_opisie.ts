@@ -1,7 +1,9 @@
 /** Wybór członka ekipy według opisu: prompt, pokwitowanie i rejestr na żywym pluginie. */
 import { textTurn, toolCallTurn, lastToolResults } from '../mock/fake-llm-server.js';
 import { isDeepStrictEqual } from 'node:util';
+import { tm } from '@plugin/core/i18n/index.js';
 import { assert } from './_asserts.js';
+import { isSubAgentRequest } from './_subAgent.js';
 import type { FixturePayload, Scenario } from './_asserts.js';
 
 const team = [
@@ -30,7 +32,7 @@ export default ({
   setup() { state.prompt = ''; state.receipt = ''; },
   offlineScript({ request }: FixturePayload) {
     const system = request?.messages?.find((m: FixturePayload) => m.role === 'system')?.content || '';
-    if (String(system).includes('Jesteś sub-agentem ')) return textTurn('Tabela jest gotowa.');
+    if (isSubAgentRequest(request)) return textTurn('Tabela jest gotowa.');
     const results = lastToolResults(request);
     if (!results.length) {
       state.prompt = String(system);
@@ -40,10 +42,9 @@ export default ({
     return textTurn('Delegacja została przekazana.');
   },
   async asserts({ plugin }: FixturePayload) {
-    const teamLine = '- Twoje sub-agenty: tester-tabele (Porządkuje liczby i przygotowuje tabele.), tester-teksty (Redaguje i poprawia teksty.), tester-zrodla (Wyszukuje i porównuje źródła.)';
-    assert(state.prompt.split(/\r?\n/).includes(teamLine), `Brak pełnej listy subów z opisami w prompcie: ${state.prompt}`);
-    const rule = 'Porównaj zadanie z opisami swoich subów z listy ekipy. Jeśli któryś pasuje, podaj jego dokładną nazwę w aspect i jedno zdanie powodu w reason. Jeśli żaden nie pasuje, pomiń aspect. Nie wymyślaj nazw spoza listy. Wybór wskazany przez użytkownika ma pierwszeństwo.';
-    assert(state.prompt.includes(rule), `Brak reguły doboru ekipy w prompcie: ${state.prompt}`);
+    const teamList = [tm('prompt.dt.your_subagents') + ':', ...team.map(([name, description]) => `- ${name}: ${description}`)].join('\n');
+    assert(state.prompt.includes(teamList), `Brak pełnej listy subów z opisami w prompcie: ${state.prompt}`);
+    assert(state.prompt.includes(tm('prompt.delegate.choose_team')), `Brak reguły doboru ekipy w prompcie: ${state.prompt}`);
     let receipt: FixturePayload;
     try { receipt = JSON.parse(state.receipt); } catch { throw new Error(`Nieczytelna zwrotka delegate: ${state.receipt}`); }
     assert(receipt.started && receipt.task_id && receipt.name === 'tester-tabele', `Zła zwrotka: ${state.receipt}`);
